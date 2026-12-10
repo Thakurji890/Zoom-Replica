@@ -1,0 +1,93 @@
+import { useState } from "react";
+import { Button, Box, TextField } from "@mui/material";
+
+const Authentication = () => {
+  const [name, setName] = useState();
+  const [username, setUsername] = useState();
+  const [password, setPassword] = useState();
+
+  const [formState, setFormState] = useState(0);
+  const [error, setError] = useState();
+
+  const [message, setMessage] = useState(0);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        minHeight: "100vh",
+      }}
+    >
+      <Button
+        variant={formState === 0 ? "contained" : ""}
+        onClick={() => {
+          setFormState(0);
+        }}
+      >
+        {" "}
+        Sign In
+      </Button>
+      <Button
+        variant={formState === 1 ? "contained" : ""}
+        onClick={() => {
+          setFormState(1);
+        }}
+      >
+        Sign Up
+      </Button>
+      <Box component="form" noValidate sx={{ mt: 1 }}>
+        {formState === 1 ? (
+          <>
+            <p>{name}</p>
+            Full Name :
+            <TextField
+              margin="normal"
+              required
+              fullWidth
+              id="fullname"
+              name="fullname"
+              autoFocus
+              label="Full Name"
+              onChange={(e) => {
+                setName(e.target.value);
+              }}
+            ></TextField>
+          </>
+        ) : (
+          <></>
+        )}
+        Username :{" "}
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          id="username"
+          name="username"
+          autoFocus
+          label="username"
+          onChange={(e) => {
+            setUsername(e.target.value);
+          }}
+        ></TextField>
+        Password :{" "}
+        <TextField
+          margin="normal"
+          required
+          fullWidth
+          id="password"
+          name="password"
+          autoFocus
+          label="password"
+          onChange={(e) => {
+            setPassword(e.target.value);
+          }}
+        ></TextField>
+      </Box>
+    </Box>
+  );
+};
+
+export default Authentication;

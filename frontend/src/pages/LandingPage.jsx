@@ -24,7 +24,7 @@ const Landing = () => {
           </h3>
           <p>Cover Distance with Zoom Calls</p>
           <div role="button">
-            <Link to={"/home "}>Get Started</Link>
+            <Link to={"/auth "}>Get Started</Link>
           </div>
         </div>
         <div>

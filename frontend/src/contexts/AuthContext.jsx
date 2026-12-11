@@ -31,10 +31,25 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const handleLogin = async (username, password) => {
+    try {
+      let request = await client.post("/login", {
+        username: username,
+        password: password,
+      });
+      if (request.status === http.OK) {
+        localStorage.setItem("token", request.data.token);
+      }
+    } catch (error) {
+      throw error;
+    }
+  };
+
   const data = {
     userData,
     setUserData,
     handleRegister,
+    handleLogin,
   };
 
   return <AuthContext.Provider value={data}>{children}</AuthContext.Provider>;

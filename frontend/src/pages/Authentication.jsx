@@ -85,6 +85,9 @@ const Authentication = () => {
             setPassword(e.target.value);
           }}
         ></TextField>
+        <Button type="submit" fullWidth variant="contained" sx={{ mt: 3 }}>
+          {formState === 0 ? "Sign In" : "Sign Up"}
+        </Button>
       </Box>
     </Box>
   );

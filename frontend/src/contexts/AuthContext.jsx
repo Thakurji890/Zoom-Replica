@@ -4,8 +4,8 @@ import { useNavigate } from "react-router";
 import http from "http-status";
 
 export const AuthContext = createContext({});
-const client = axios({
-  baseURL: "localhost:3000/api/v1/users",
+const client = axios.create({
+  baseURL: "http://localhost:3300/api/v1/users",
 });
 
 export const AuthProvider = ({ children }) => {

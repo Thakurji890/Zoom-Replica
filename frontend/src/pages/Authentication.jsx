@@ -81,6 +81,7 @@ const Authentication = () => {
           name="password"
           autoFocus
           label="password"
+          type="password"
           onChange={(e) => {
             setPassword(e.target.value);
           }}
@@ -96,6 +97,7 @@ const Authentication = () => {
           {formState === 0 ? "Sign In" : "Sign Up"}
         </Button>
       </Box>
+      <Snackbar open={open} autoHideDuration={4000} message={message} />
     </Box>
   );
 };

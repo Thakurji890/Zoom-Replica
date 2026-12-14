@@ -38,7 +38,7 @@ const Authentication = () => {
       >
         Sign Up
       </Button>
-      <Box component="form" noValidate sx={{ mt: 1 }}>
+      <Box component="form" noValidate sx={{ mt: 1 }} onSubmit={handleAuth}>
         {formState === 1 ? (
           <>
             <p>{name}</p>
@@ -85,7 +85,14 @@ const Authentication = () => {
             setPassword(e.target.value);
           }}
         ></TextField>
-        <Button type="submit" fullWidth variant="contained" sx={{ mt: 3 }}>
+        <p style={{ color: "red" }}>{error}</p>
+        <Button
+          type="submit"
+          fullWidth
+          variant="contained"
+          sx={{ mt: 3 }}
+          onClick={handleAuth}
+        >
           {formState === 0 ? "Sign In" : "Sign Up"}
         </Button>
       </Box>

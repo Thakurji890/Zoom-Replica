@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Button, Box, TextField } from "@mui/material";
+import Snackbar from "@mui/material/Snackbar";
+
+import { AuthContext } from "../contexts/AuthContext";
 
 const Authentication = () => {
   const [name, setName] = useState();

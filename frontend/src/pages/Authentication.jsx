@@ -3,6 +3,7 @@ import { Button, Box, TextField } from "@mui/material";
 import Snackbar from "@mui/material/Snackbar";
 
 import { AuthContext } from "../contexts/AuthContext";
+import { Router } from "react-router";
 
 const Authentication = () => {
   const [name, setName] = useState();
@@ -14,6 +15,35 @@ const Authentication = () => {
 
   const [message, setMessage] = useState(0);
   const [open, setOpen] = useState(false);
+
+  const { handleRegister, handleLogin } = useContext(AuthContext);
+
+  const handleAuth = async (event) => {
+    event.preventDefault();
+
+    try {
+      if (formState === 0) {
+        let result = await handleLogin(username, password);
+        Router("/home");
+      }
+      if (formState == 1) {
+        let result = await handleRegister(name, username, password);
+
+        setMessage(result);
+        setOpen(true);
+        setError("");
+        setFormState(0);
+        setPassword("");
+        setUsername("");
+      }
+    } catch (error) {
+      const message =
+        error.response?.data?.message ||
+        error.message ||
+        "Authentication failed";
+      setError(message);
+    }
+  };
 
   return (
     <Box

@@ -82,7 +82,10 @@ export const connectToSocket = (server) => {
             key = k;
 
             for (let i = 0; i < connections[key].length; ++i) {
-              io.to(connections[key][i].emit("user-left", socket.id));
+              const socketId = connections[key][i];
+              if (socketId !== socket.id) {
+                io.to(connections[key][i].emit("user-left", socket.id));
+              }
             }
 
             let index = connections[key].indexOf(socket.id);

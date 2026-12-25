@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "../index.css";
 import { TextField, Button } from "@mui/material";
+import io from "socket.io-client";
 
 const server_url = "http://localhost:3300";
 
@@ -20,7 +21,7 @@ const VideoMeet = () => {
 
   const [videoAvailable, setVideoAvailable] = useState(true);
   const [audioAvailable, setAudioAvailable] = useState(true);
-  const [video, setVideo] = useState();
+  const [video, setVideo] = useState([]);
   const [audio, setAudio] = useState();
   const [screen, setScreen] = useState();
   const [showModel, setShowModel] = useState();
@@ -106,6 +107,105 @@ const VideoMeet = () => {
       getUserMedia();
     }
   }, [audio, video]);
+
+  let gotMessageFromServer = (fromId, message) => {};
+
+  let addMessage = () => {};
+
+  let connecToSocketServer = () => {
+    socketRef.current = io.connect(server_url, { secure: false });
+
+    socketRef.current.on("signal", gotMessageFromServer);
+
+    socketRef.current.on("connect", () => {
+      socketRef.current.emit("join-call", window.location.href);
+
+      sockeIdRef.current = socketRef.current.id;
+
+      socketRef.current.on("chat-message", addMessage);
+
+      socketRef.current.on("user-left", (id) => {
+        setVideo((videos) => videos.filter((video) => video.socketId !== id));
+      });
+
+      socketRef.current.on("user-joined", (id, clients) => {
+        clients.forEach((socketListId) => {
+          connections[socketListId] = new RTCPeerConnection(
+            peerConfigConnections,
+          );
+          connections[socketListId].onicecandidate = (event) => {
+            if (event.candidate !== null) {
+              socketRef.current.emit(
+                "signal",
+                socketListId,
+                JSON.stringify({ ice: event.candidate }),
+              );
+            }
+          };
+          connections[socketListId].onaddstream = (event) => {
+            let videoExists = videoRef.current.find(
+              (video) => video.socketId === socketListId,
+            );
+            if (videoExists) {
+              setVideo((videos) => {
+                const updatedVideos = video.map((video) =>
+                  video.socketId === socketListId
+                    ? { ...video, stream: event.stream }
+                    : video,
+                );
+                videoRef.current = updatedVideos;
+                return updatedVideos;
+              });
+            } else {
+              let newVideo = {
+                socketId: socketListId,
+                stream: event.stream,
+                autoPlay: true,
+                playinline: true,
+              };
+              setVideo((videos) => {
+                const updatedVideos = [...videos, newVideo];
+                videoRef.current = updatedVideos;
+                return updatedVideos;
+              });
+            }
+          };
+          if (window.localStream !== undefined && window.localStream !== null) {
+            connections[socketListId].addStream(window.localStream);
+          } else {
+            // black silence
+          }
+        });
+
+        if (id === sockeIdRef.current) {
+          for (let identity in connections) {
+            if (identity === sockeIdRef.current) continue;
+            try {
+              connections[identity].addStream(window.localStream);
+            } catch (error) {
+              console.log(error);
+            }
+            connections[identity].createOffer().then((description) => {
+              connections[identity]
+                .setLocalDescription(description)
+                .then(() => {
+                  socketRef.current.emit(
+                    "signal",
+                    identity,
+                    JSON.stringify({
+                      sdp: connections[identity].localDescription,
+                    }),
+                  );
+                })
+                .catch((error) => {
+                  console.log(error);
+                });
+            });
+          }
+        }
+      });
+    });
+  };
 
   let getMedia = () => {
     setVideo(videoAvailable);

@@ -9,7 +9,7 @@ let connections = {};
 const peerConfigConnections = {
   iceServers: [
     {
-      urls: "iphone-stun.strato-iphone.de:3478",
+      urls: "stun:stun.cloudflare.com:3478",
     },
   ],
 };

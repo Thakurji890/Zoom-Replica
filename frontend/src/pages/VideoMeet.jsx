@@ -83,7 +83,70 @@ const VideoMeet = () => {
     getPermission();
   }, []);
 
-  let getUserMediaSuccess = (stream) => {};
+  let getUserMediaSuccess = (stream) => {
+    try {
+      window.localStream.getTracks().forEach((track) => track.stop());
+    } catch (error) {
+      console.log(error);
+    }
+    window.localStorage = stream;
+    localVideoRef.current.srcObject = stream;
+
+    for (let id in connections) {
+      if (id === sockeIdRef.current) continue;
+      connections[id].addStream(window.localStream);
+      connections[id]
+        .createOffer()
+        .then((description) => {
+          connections[id]
+            .setLocalDescription(description)
+            .then(() => {
+              sockeIdRef.current.emit(
+                "signal",
+                id,
+                JSON.stringify({ sdp: connections[id].localDescription }),
+              );
+            })
+            .catch((e) => console.log(e));
+        })
+        .catch((err) => console.log(err));
+    }
+    stream.getTracks().forEach(
+      (track) =>
+        (track.onended = () => {
+          setVideo(false);
+          setAudio(false);
+
+          try {
+            let tracks = localVideoRef.current.srcObject.getTracks();
+            tracks.forEach((track) => track.stop());
+          } catch (error) {
+            console.log(error);
+          }
+
+          // Blank silence
+
+          for (let id in connections) {
+            connections[id].addStream(window.localStream);
+            connections[id]
+              .createOffer()
+              .then((description) => {
+                connections[id]
+                  .setLocalDescription(description)
+                  .then(() => {
+                    sockeIdRef.current.emit(
+                      "signal",
+                      id,
+                      JSON.stringify({ sdp: connections[id].localDescription }),
+                    );
+                  })
+                  .catch((e) => console.log(e));
+              })
+              .catch((e) => console.log(e));
+          }
+        }),
+    );
+  };
 
   let getUserMedia = () => {
     if ((video && videoAvailable) || (audio && audioAvailable)) {

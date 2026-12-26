@@ -57,6 +57,9 @@ export const connectToSocket = (server) => {
       if (found === true) {
         if (messages[machingRoom] === undefined) {
           messages[machingRoom] = [];
+          connections[machingRoom].forEach((element) => {
+            io.to(element).emit("chat-message", data, sender, socket.id);
+          });
         }
         messages[machingRoom].push({
           sender: sender,
@@ -64,9 +67,6 @@ export const connectToSocket = (server) => {
           "socket-id-sender": socket.id,
         });
       }
-      connections[machingRoom].forEach((element) => {
-        io.to(element).emit("chat-message", data, sender, socket.id);
-      });
     });
 
     socket.on("disconnect", () => {
@@ -84,7 +84,7 @@ export const connectToSocket = (server) => {
             for (let i = 0; i < connections[key].length; ++i) {
               const socketId = connections[key][i];
               if (socketId !== socket.id) {
-                io.to(connections[key][i].emit("user-left", socket.id));
+                io.to(connections[key][i]).emit("user-left", socket.id);
               }
             }
 

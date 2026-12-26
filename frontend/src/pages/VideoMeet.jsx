@@ -21,8 +21,8 @@ const VideoMeet = () => {
 
   const [videoAvailable, setVideoAvailable] = useState(true);
   const [audioAvailable, setAudioAvailable] = useState(true);
-  const [video, setVideo] = useState([]);
-  const [audio, setAudio] = useState();
+  const [video, setVideo] = useState(true);
+  const [audio, setAudio] = useState(true);
   const [screen, setScreen] = useState();
   const [showModel, setShowModel] = useState();
   const [screenAvailable, setScreenAvailable] = useState();
@@ -89,7 +89,7 @@ const VideoMeet = () => {
     } catch (error) {
       console.log(error);
     }
-    window.localStorage = stream;
+    window.localStream = stream;
     localVideoRef.current.srcObject = stream;
 
     for (let id in connections) {
@@ -101,7 +101,7 @@ const VideoMeet = () => {
           connections[id]
             .setLocalDescription(description)
             .then(() => {
-              sockeIdRef.current.emit(
+              socketRef.current.emit(
                 "signal",
                 id,
                 JSON.stringify({ sdp: connections[id].localDescription }),
@@ -138,7 +138,7 @@ const VideoMeet = () => {
                 connections[id]
                   .setLocalDescription(description)
                   .then(() => {
-                    sockeIdRef.current.emit(
+                    socketRef.current.emit(
                       "signal",
                       id,
                       JSON.stringify({ sdp: connections[id].localDescription }),
@@ -175,8 +175,8 @@ const VideoMeet = () => {
     if ((video && videoAvailable) || (audio && audioAvailable)) {
       navigator.mediaDevices
         .getUserMedia({ video: video, audio: audio })
-        .then((getUserMediaSuccess) => {})
-        .then((stream) => {})
+        .then((getUserMediaSuccess) )
+
         .catch((e) => {
           console.log(e);
         });
@@ -196,7 +196,7 @@ const VideoMeet = () => {
 
   let gotMessageFromServer = (fromId, message) => {
     let signal = JSON.parse(message);
-    if (fromId === sockeIdRef.current) {
+    if (fromId !== sockeIdRef.current) {
       if (signal.sdp) {
         connections[fromId]
           .setRemoteDescription(new RTCSessionDescription(signal.sdp))
@@ -208,7 +208,7 @@ const VideoMeet = () => {
                   connections[fromId]
                     .setLocalDescription(description)
                     .then(() => {
-                      sockeIdRef.current.emit(
+                      socketRef.current.emit(
                         "signal",
                         fromId,
                         JSON.stringify({
@@ -252,7 +252,7 @@ const VideoMeet = () => {
       socketRef.current.on("chat-message", addMessage);
 
       socketRef.current.on("user-left", (id) => {
-        setVideo((videos) => videos.filter((video) => video.socketId !== id));
+        setVideos((videos) => videos.filter((video) => video.socketId !== id));
       });
 
       socketRef.current.on("user-joined", (id, clients) => {
@@ -274,8 +274,8 @@ const VideoMeet = () => {
               (video) => video.socketId === socketListId,
             );
             if (videoExists) {
-              setVideo((videos) => {
-                const updatedVideos = video.map((video) =>
+              setVideos((videos) => {
+                const updatedVideos = videos.map((video) =>
                   video.socketId === socketListId
                     ? { ...video, stream: event.stream }
                     : video,
@@ -290,7 +290,7 @@ const VideoMeet = () => {
                 autoPlay: true,
                 playinline: true,
               };
-              setVideo((videos) => {
+              setVideos((videos) => {
                 const updatedVideos = [...videos, newVideo];
                 videoRef.current = updatedVideos;
                 return updatedVideos;
@@ -338,11 +338,17 @@ const VideoMeet = () => {
   };
 
   let getMedia = () => {
-    setVideo(videoAvailable);
-    setAudio(audioAvailable);
+    // setVideo(videoAvailable);
+    // setAudio(audioAvailable);
 
     connecToSocketServer();
   };
+
+  useEffect(() => {
+    if (!askForUsername && localVideoRef.current && window.localStream) {
+      localVideoRef.current.srcObject = window.localStream;
+    }
+  }, [askForUsername]);
 
   let connect = () => {
     setAskForUsername(false);

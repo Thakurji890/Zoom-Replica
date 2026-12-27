@@ -377,7 +377,23 @@ const VideoMeet = () => {
           </div>
         </div>
       ) : (
-        <></>
+        <div>
+          <video ref={localVideoRef} autoPlay muted></video>
+          {videos.map((video) => (
+            <div key={video.socketId}>
+              <h1>{video.socketId}</h1>
+              <video
+                data-socket={video.socketId}
+                ref={(ref) => {
+                  if (ref && video.stream) {
+                    ref.srcObject = video.stream;
+                  }
+                }}
+                autoPlay
+              ></video>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );
